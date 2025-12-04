@@ -1,2 +1,0 @@
-# Aggregators module
-
