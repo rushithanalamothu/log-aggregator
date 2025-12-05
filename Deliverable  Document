@@ -1,0 +1,55 @@
+Log Aggregator – Design Document
+
+Name:Rushitha Nalamothu
+SJSU ID:018370833
+
+1. Problem Description
+Modern applications generate large volumes of logs across multiple categories: performance metrics, application events, and HTTP requests. Manually analyzing these raw text logs is slow, error-prone, and inflexible when new log types or formats appear.
+
+This project provides an automated solution that:
+• Reads a mixed .txt log file using a CLI argument (--file <filename.txt>).
+• Classifies each line into APM logs, Application logs, or Request logs.
+• Aggregates the logs into structured metrics:
+  – APM logs: min, median, average, max per metric type.
+  – Application logs: count by severity level.
+  – Request logs: response time percentiles (50th–99th) and HTTP status code categories per API route.
+• Outputs three JSON files: apm.json, application.json, request.json.
+
+The design is extensible so new log types and file formats can be added without rewriting existing logic.
+
+
+2. Design Pattern(s) Used
+The primary design pattern used is the Strategy Pattern.
+
+The Strategy Pattern is chosen because each log type (APM, Application, Request) has distinct aggregation rules, but all share the concept of “aggregate this log type.” Instead of implementing a large conditional structure, each aggregation algorithm is encapsulated into its own class that implements a common interface.
+
+Additionally, the design respects SOLID principles:
+• Single Responsibility Principle: each class has a focused responsibility.
+• Open–Closed Principle: new log types or file formats can be added through new strategies or parsers without modifying existing code.
+
+
+3. Consequences of Using the Strategy Pattern
+Benefits:
+• Extensibility: New log types can be added by creating a new strategy class.
+• Clean separation of concerns: Parsing, aggregation, and orchestration are independent.
+• Testability: Each strategy can be unit tested separately.
+• Reusability: Aggregators can be reused in other applications or interfaces.
+• Maintainability: Avoids large, complex conditional logic.
+
+Trade-offs:
+• More classes increase initial setup effort.
+• Indirection may require additional understanding for new contributors.
+• The mapping between log types and strategy classes must be kept consistent.
+
+
+4. Class Diagram (Description)
+The system includes the following components:
+
+• LogEntry – Represents a parsed log line with its extracted fields.
+• LogType (enum) – Defines APM, APPLICATION, and REQUEST types.
+• LogLineParser – Parses raw log lines and determines their LogType.
+• LogAggregatorStrategy (interface) – Strategy interface with addLog() and toJson() methods.
+• APMAggregator – Handles metric calculations.
+• ApplicationAggregator – Handles severity counts.
+• RequestAggregator – Handles response-time and status-code aggregations.
+• LogAggregator – Context class that coordinates parsing, selects the appropriate strategy, aggregates results, and writes JSON outputs.
